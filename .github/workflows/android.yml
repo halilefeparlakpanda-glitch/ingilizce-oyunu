@@ -2,7 +2,7 @@ name: Android APK Derleyici
 
 on:
   push:
-    branches: [ "main", "master" ]
+    branches: [ "main", "master", "ana" ]
   workflow_dispatch:
 
 jobs:
@@ -10,10 +10,10 @@ jobs:
     runs-on: ubuntu-22.04
 
     steps:
-    - name: Kodları Çek
+    - name: Kodları Chek
       uses: actions/checkout@v4
 
-    - name: Python Kur (Kararlı Sürüm)
+    - name: Python Kur
       uses: actions/setup-python@v5
       with:
         python-version: '3.10'
@@ -24,25 +24,24 @@ jobs:
         distribution: 'temurin'
         java-version: '17'
 
-    - name: Gerekli Paketleri Yükle
+    - name: Paketleri Yukle
       run: |
         sudo apt-get update
         sudo apt-get install -y libffi-dev textinfo build-essential ccache git libffi-dev libssl-dev
         pip install --upgrade pip setuptools Cython==0.29.33 wheel buildozer
 
-    - name: Buildozer Ayarlarını Düzenle
+    - name: Buildozer Ayarla
       run: |
         if [ ! -f buildozer.spec ]; then
           buildozer init
         fi
-        # Lisans sözleşmesini otomatik kabul etmesi için ayarı değiştiriyoruz
         sed -i 's/# android.accept_sdk_license = False/android.accept_sdk_license = True/' buildozer.spec
 
-    - name: APK Derleme İşlemini Başlat
+    - name: APK Derle
       run: |
         yes y | buildozer -v android debug
 
-    - name: APK Dosyasını Dünyaya Sun
+    - name: APK Yukle
       uses: actions/upload-artifact@v4
       with:
         name: BenimAndroidUygulamam
