@@ -2,7 +2,7 @@ name: Android APK Derleyici
 
 on:
   push:
-    branches: [ "main", "master", "ana" ]
+    branches: [ "main", "master" ]
   workflow_dispatch:
 
 jobs:
@@ -24,24 +24,28 @@ jobs:
         distribution: 'temurin'
         java-version: '17'
 
-    - name: Install dependencies
+    - name: Install Dependencies
       run: |
-        sudo apt-get update --fix-missing
-        sudo apt-get install -y build-essential ccache git libffi-dev libssl-dev textinfo
-        pip install --upgrade pip setuptools wheel Cython==0.29.33 buildozer
+        sudo apt-get update
+        sudo apt-get install -y build-essential ccache git libffi-dev libssl-dev textinfo libgmp-dev
+        pip install --upgrade pip setuptools wheel
+        pip install Cython==0.29.33
+        pip install buildozer
 
     - name: Configure Buildozer
       run: |
         if [ ! -f buildozer.spec ]; then
           buildozer init
-        fi
+        }
+        # Otomatik lisans onaylama ve gereksinimleri ekleme
         sed -i 's/# android.accept_sdk_license = False/android.accept_sdk_license = True/' buildozer.spec
+        sed -i 's/requirements = python3,kivy/requirements = python3,kivy,kivymd,pillow/' buildozer.spec
 
-    - name: Build APK
+    - name: Build APK with Buildozer
       run: |
         yes y | buildozer -v android debug
 
-    - name: Upload APK
+    - name: Upload APK Artifact
       uses: actions/upload-artifact@v4
       with:
         name: BenimAndroidUygulamam
